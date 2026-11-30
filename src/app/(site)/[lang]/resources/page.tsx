@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Phone } from "lucide-react";
-
-import { CRISIS_CENTERS, EMERGENCY_TEXT, STATE_LINES, telHref, type Line } from "@/lib/emergency";
+import { ArrowUpRight } from "lucide-react";
 
 import { isReadyLanguage } from "@/lib/i18n";
 import { RESOURCE_GROUPS } from "@/lib/resources";
@@ -14,6 +12,10 @@ import { getContent } from "@/server/content";
   Все ссылки уводят на чужие сайты, и это сказано и в подводке, и стрелкой
   у каждой. Ставим rel="nofollow": мы за эти сайты не ручаемся, и наш вес в
   поиске им передавать не за что.
+
+  Блок «Экстренная помощь» (телефоны служб, кризисные центры) был снят по
+  просьбе проекта (ноябрь 2026). Данные остались в src/lib/emergency.ts —
+  вернуть можно в одном месте, когда понадобится.
 */
 
 export const revalidate = 3600;
@@ -50,120 +52,51 @@ export default async function ResourcesPage({
     factcheck: words.groupFactcheck,
     freedom: words.groupFreedom,
   };
-  const emergency = EMERGENCY_TEXT[lang];
 
-  /*
-    Две колонки: слева ресурсы, справа — номера экстренных служб на красном.
-    Справа раньше было пусто (список стоял в узкой колонке), а номер важнее
-    ссылки, поэтому он занял это место, залит цветом и целиком виден без
-    внутренней прокрутки (список длиннее экрана, липкий блок обрезал бы
-    кризисные центры). На телефоне блок идёт сразу под заголовком: человеку в
-    опасности нельзя листать за номером через весь список.
-  */
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-10">
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_32rem]">
-        <header className="max-w-3xl lg:col-start-1">
-          <h1 className="text-3xl sm:text-4xl">{words.title}</h1>
-          <p className="mt-4 text-lg text-muted">{words.lead}</p>
-        </header>
+      <div className="max-w-3xl">
+        <h1 className="text-3xl sm:text-4xl">{words.title}</h1>
+        <p className="mt-4 text-lg text-muted">{words.lead}</p>
 
-        <aside
-          id="help"
-          aria-labelledby="help-title"
-          className="scroll-mt-24 self-start rounded-xs bg-signal p-5 text-surface sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        >
-          <h2 id="help-title" className="flex items-center gap-2 text-2xl text-surface">
-            <Phone className="h-5 w-5" aria-hidden="true" />
-            {words.helpTitle}
-          </h2>
-          <p className="mt-3 text-lg font-medium">{emergency.lead}</p>
+        {RESOURCE_GROUPS.map((group) => (
+          <section key={group.id} className="mt-10 border-t border-line pt-8">
+            <h2 className="text-2xl">{heading[group.id]}</h2>
 
-          <h3 className="eyebrow mt-6 !text-surface/85">{emergency.state}</h3>
-          <LineList lines={STATE_LINES} lang={lang} />
-
-          <h3 className="eyebrow mt-8 !text-surface/85">{emergency.crisis}</h3>
-          <LineList lines={CRISIS_CENTERS} lang={lang} />
-
-          <p className="mt-6 border-t border-surface/40 pt-4">{emergency.closing}</p>
-        </aside>
-
-        <div className="max-w-3xl lg:col-start-1">
-          {RESOURCE_GROUPS.map((group, index) => (
-            <section
-              key={group.id}
-              className={`${index === 0 ? "" : "mt-10 "}border-t border-line pt-8`}
-            >
-              <h2 className="text-2xl">{heading[group.id]}</h2>
-
-              <ul className="mt-5">
-                {group.items.map((item) => (
-                  <li key={item.id} className="border-b border-line py-4">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="group block"
-                    >
-                      <span className="text-lg group-hover:text-signal">
-                        {item.name}
-                        <ArrowUpRight
-                          className="ml-1 inline h-4 w-4 align-baseline text-muted"
-                          aria-hidden="true"
-                        />
-                        <span className="sr-only">{dict.a11y.externalLink}</span>
-                      </span>
-                    </a>
-                    {words.notes[item.id as keyof typeof words.notes] ? (
-                      <p className="mt-1 text-muted">
-                        {words.notes[item.id as keyof typeof words.notes]}
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
-          <section className="mt-10 border-t border-line pt-8">
-            <h2 className="text-xl">{words.localTitle}</h2>
-            <p className="mt-2 text-muted">{words.localBody}</p>
+            <ul className="mt-5">
+              {group.items.map((item) => (
+                <li key={item.id} className="border-b border-line py-4">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="group block"
+                  >
+                    <span className="text-lg group-hover:text-signal">
+                      {item.name}
+                      <ArrowUpRight
+                        className="ml-1 inline h-4 w-4 align-baseline text-muted"
+                        aria-hidden="true"
+                      />
+                      <span className="sr-only">{dict.a11y.externalLink}</span>
+                    </span>
+                  </a>
+                  {words.notes[item.id as keyof typeof words.notes] ? (
+                    <p className="mt-1 text-muted">
+                      {words.notes[item.id as keyof typeof words.notes]}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           </section>
-        </div>
+        ))}
+
+        <section className="mt-10 border-t border-line pt-8">
+          <h2 className="text-xl">{words.localTitle}</h2>
+          <p className="mt-2 text-muted">{words.localBody}</p>
+        </section>
       </div>
     </div>
-  );
-}
-
-/*
-  Список служб: название, пояснение и номера.
-
-  Номер — ссылка tel: на телефоне набирается нажатием; обёрнут в nowrap,
-  чтобы «(0312) 51-26-40» не рвалось посередине.
-*/
-function LineList({ lines, lang }: { lines: Line[]; lang: "ky" | "ru" | "en" }) {
-  return (
-    <ul className="mt-2 divide-y divide-surface/30 border-y border-surface/30">
-      {lines.map((line) => (
-        <li key={line.name.ru} className="flex flex-col gap-1 py-3">
-          <p className="font-medium">{line.name[lang]}</p>
-          {line.what ? <p className="text-sm text-surface/90">{line.what[lang]}</p> : null}
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
-            {line.phones.map((phone) => (
-              <a
-                key={phone.label}
-                href={telHref(phone.label)}
-                className="inline-flex min-h-11 items-center whitespace-nowrap font-mono text-xl font-medium underline-offset-4 hover:underline sm:min-h-8"
-              >
-                {phone.label}
-                {phone.note ? (
-                  <span className="ml-1.5 font-sans text-sm font-normal text-surface/90">{phone.note[lang]}</span>
-                ) : null}
-              </a>
-            ))}
-          </p>
-        </li>
-      ))}
-    </ul>
   );
 }

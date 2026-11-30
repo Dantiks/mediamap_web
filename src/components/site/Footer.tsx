@@ -18,8 +18,6 @@ export default function Footer({ dict, lang }: Props) {
     { href: `/${lang}/about`, label: dict.nav.about },
     { href: `/${lang}/media-consult`, label: dict.nav.mediaConsult },
     { href: `/${lang}/contacts`, label: dict.nav.contacts },
-    // Номера экстренных служб — на странице ресурсов, но искать их там не должны.
-    { href: `/${lang}/resources#help`, label: dict.resourcesPage.helpTitle },
     { href: "/admin", label: dict.footer.admin },
   ];
 
