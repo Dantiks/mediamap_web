@@ -57,8 +57,13 @@ export default function Partners({ dict }: { dict: Dictionary }) {
 
         {/* Группы стоят в строку, у каждой подпись сверху и логотипы под ней
             (ноябрь 2026, по просьбе проекта). Раньше подпись стояла слева от
-            логотипов, и три группы шли столбиком на всю высоту блока. */}
-        <div className="mt-5 flex flex-wrap gap-x-14 gap-y-8">
+            логотипов, и три группы шли столбиком на всю высоту блока.
+
+            justify-between разводит группы по ширине блока: иначе Доноры и
+            Партнёры жмутся слева, а справа остаётся пустая половина. На
+            узких экранах flex-wrap переносит группы на новую строку, и
+            там место распределять уже не нужно. */}
+        <div className="mt-5 flex flex-wrap items-start justify-between gap-x-10 gap-y-8">
           {PARTNER_ROWS.map((row) => (
             <div key={row.id}>
               <p className="text-sm text-muted">{dict.partners[row.id]}</p>
