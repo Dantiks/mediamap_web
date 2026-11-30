@@ -14,17 +14,13 @@ import { getContent } from "@/server/content";
   у каждой. Ставим rel="nofollow": мы за эти сайты не ручаемся, и наш вес в
   поиске им передавать не за что.
 
-  Блок «Экстренная помощь» справа — только на русской и английской версиях
-  (просьба проекта, ноябрь 2026). На кыргызской его нет: страница одной
-  колонкой, как было раньше.
+  Справа — «Экстренная помощь» на красном: номер важнее ссылки, поэтому он
+  на видном месте. На телефоне блок идёт сразу под заголовком, не в конце.
 */
 
 export const revalidate = 3600;
 
 type Params = { lang: string };
-
-/** Показывать ли блок с телефонами на этом языке. */
-const HAS_EMERGENCY = (lang: Lang) => lang !== "ky";
 
 export async function generateMetadata({
   params,
@@ -99,24 +95,6 @@ export default async function ResourcesPage({
     </div>
   );
 
-  // На кыргызском блока нет — страница одной колонкой, как раньше.
-  if (!HAS_EMERGENCY(lang)) {
-    return (
-      <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-10">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl sm:text-4xl">{words.title}</h1>
-          <p className="mt-4 text-lg text-muted">{words.lead}</p>
-          <div className="mt-10 border-t border-line pt-8">{groups}</div>
-        </div>
-      </div>
-    );
-  }
-
-  /*
-    Две колонки на ru и en: слева ресурсы, справа — красная плашка с
-    телефонами. Номер важнее ссылки, поэтому он на видном месте; на
-    телефоне блок идёт сразу под заголовком, не в конце страницы.
-  */
   const emergency = EMERGENCY_TEXT[lang];
 
   return (
