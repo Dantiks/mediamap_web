@@ -18,6 +18,11 @@ export default function Footer({ dict, lang }: Props) {
     { href: `/${lang}/about`, label: dict.nav.about },
     { href: `/${lang}/media-consult`, label: dict.nav.mediaConsult },
     { href: `/${lang}/contacts`, label: dict.nav.contacts },
+    // Номера экстренных служб — на русской и английской странице ресурсов.
+    // На кыргызском блока нет, поэтому и ссылки нет.
+    ...(lang === "ky"
+      ? []
+      : [{ href: `/${lang}/resources#help`, label: dict.resourcesPage.helpTitle }]),
     { href: "/admin", label: dict.footer.admin },
   ];
 
