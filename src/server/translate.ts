@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { fixCountryName } from "@/lib/country-name";
 import { isTranslationLang, type TranslationLang } from "@/lib/translation-languages";
 import { mlServiceUrl } from "./ml-service";
 
@@ -74,7 +75,7 @@ export async function translateNewsItem(
   const saved = await db.newsTranslation.findUnique({
     where: { newsId_lang: { newsId, lang: target } },
   });
-  if (saved) return { title: saved.title, snippet: saved.snippet };
+  if (saved) return { title: fixCountryName(saved.title), snippet: fixCountryName(saved.snippet) };
 
   const item = await db.newsItem.findUnique({ where: { id: newsId } });
   if (!item) throw new Error("новости нет");
@@ -89,8 +90,9 @@ export async function translateNewsItem(
     : null;
 
   const translated: Translated = {
-    title: title.text,
-    snippet: snippet?.text ?? null,
+    // Перевод — текст машины: «Киргизию» из него правим (src/lib/country-name.ts).
+    title: fixCountryName(title.text),
+    snippet: fixCountryName(snippet?.text ?? null),
   };
 
   /*

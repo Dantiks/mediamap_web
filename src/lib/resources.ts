@@ -5,9 +5,10 @@
   через панель, а адреса и порядок здесь: адрес не текст, и переводить его
   на два языка незачем.
 
-  Список подобран мной, это черновик. Кыргызстанских проектов тут намеренно
-  нет: поставить местную ссылку наугад хуже, чем не поставить вовсе, — на
-  странице об этом сказано прямо.
+  Международные ресурсы подобраны мной, это черновик. Кыргызстанские
+  (последние восемь в группе freedom) прислала редакция в ноябре 2026: ссылки и порядок её, а
+  пояснения написаны по тому, что сказано на самих сайтах. У ресурса без
+  пояснения (ca-mediators.net — сайт не открылся) строки под названием нет.
 */
 
 export type Resource = {
@@ -57,6 +58,18 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       },
       { id: "article19", name: "ARTICLE 19", url: "https://www.article19.org" },
       { id: "internews", name: "Internews", url: "https://internews.org" },
+      { id: "mediaPolicy", name: "Институт Медиа Полиси", url: "https://media.kg" },
+      { id: "journalists", name: "Журналисты", url: "https://journalist.kg" },
+      { id: "mediaSabak", name: "Медиасабак", url: "https://mediasabak.org" },
+      { id: "communityMedia", name: "Жамааттык медиа", url: "https://kyrgyzmedia.kg" },
+      { id: "aikyn", name: "Коалиция «Айкын Санарип»", url: "https://aikyn.org" },
+      { id: "caMediators", name: "Central Asian Mediators", url: "https://www.ca-mediators.net" },
+      {
+        id: "cybertor",
+        name: "Cybertor.kg — МВД, кибербезопасность",
+        url: "https://www.instagram.com/cybertor.kg/",
+      },
+      { id: "ombudsman", name: "Акыйкатчы (Омбудсмен)", url: "https://ombudsman.kg" },
     ],
   },
 ];

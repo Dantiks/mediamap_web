@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { fixCountryName } from "@/lib/country-name";
 import { db } from "@/lib/db";
 import { READY_LANGUAGES, type Lang } from "@/lib/i18n/languages";
 import { mlServiceUrl } from "./ml-service";
@@ -95,7 +96,8 @@ export async function translateTexts(
     const clean = text?.trim();
     if (!clean) return text ?? null;
     const translated = done.get(hashOf(clean));
-    return translated ? likeOriginal(clean, translated) : clean;
+    // Перевод — текст машины: «Киргизию» из него правим (src/lib/country-name.ts).
+    return translated ? fixCountryName(likeOriginal(clean, translated)) : clean;
   });
 }
 

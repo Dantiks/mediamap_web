@@ -1,3 +1,4 @@
+import { fixCountryName } from "@/lib/country-name";
 import type { ViolationSlug } from "@/lib/i18n";
 
 /*
@@ -255,7 +256,7 @@ export async function readQr(
   const body = (await response.json()) as QrResponse;
 
   return {
-    summary: body.summary ?? "",
+    summary: fixCountryName(body.summary ?? ""),
     codes: (body.codes ?? []).map((code) => ({
       text: code.text,
       kind: code.kind,
@@ -284,16 +285,18 @@ function toVerdict(body: ClassifyResponse): MlVerdict {
     confidence: clamp(body.confidence),
     sublabel: body.sublabel,
     act: body.act,
-    headline: body.headline ?? null,
-    explanation: body.explanation ?? "",
+    // Своя проза модели — правим «Киргизию» (src/lib/country-name.ts).
+    // Цитаты из поста (markers, claim, extractedText) оставляем как есть.
+    headline: fixCountryName(body.headline ?? null),
+    explanation: fixCountryName(body.explanation ?? ""),
     claim: body.claim,
     requiresFactCheck: Boolean(body.requires_fact_check),
     factVerdict: body.fact_verdict,
-    factSummary: body.fact_summary,
+    factSummary: fixCountryName(body.fact_summary),
     sources: Array.isArray(body.sources) ? body.sources : [],
     modelVersion: body.model_version ?? "",
     extractedText: body.extracted_text,
-    terminology: body.terminology ?? null,
+    terminology: fixCountryName(body.terminology ?? null),
     // Приметы и слова-драйверы — об одном и том же, но приходят от разных
     // голов. Повторы снимаем: при смене головы одна и та же цитата иногда
     // приезжает в обоих полях.
@@ -327,7 +330,7 @@ function toChecks(raw: ClassifyResponse["checks"]): MlVerdict["checks"] {
     checks[slug] = {
       found: Boolean(check.found),
       confidence: clamp(check.confidence),
-      explanation: check.explanation ?? "",
+      explanation: fixCountryName(check.explanation ?? ""),
     };
   }
 

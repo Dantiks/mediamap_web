@@ -90,6 +90,13 @@ const sections = {
 
     /* Notes on each resource. The key is the id from src/lib/resources.ts. */
     notes: {
+      mediaPolicy: "Legal advice and support for journalists whose rights are violated; news and reports on media freedom.",
+      journalists: "A public association: news on journalism and free speech, contests and training for journalists.",
+      mediaSabak: "Online courses in media and information literacy, a test and a library.",
+      communityMedia: "News, articles and multimedia from local media across the regions of Kyrgyzstan.",
+      aikyn: "A coalition of civil society, independent media and tech experts protecting free expression and digital rights.",
+      cybertor: "Page of the Ministry of Internal Affairs cybercrime department: cybercrime and police work.",
+      ombudsman: "The Akyikatchy protects the rights and freedoms of people and citizens. Hotline: 115.",
       factCheckExplorer:
         "A search across checks already published: someone may have looked " +
         "into this claim before you.",
@@ -107,10 +114,9 @@ const sections = {
         "Media support programmes; MediaMap was made under one of them.",
     },
 
-    localTitle: "No Kyrgyzstani resources here yet",
-    localBody:
-      "We would rather not add a link at random. If you know a local project " +
-      "that belongs here, write to us and we will add it.",
+    localTitle: "Know another local project?",
+    localBody: "Write to us if one more resource belongs here, and we will add it.",
+    helpTitle: "Emergency help",
   },
 
   glossaryPage: {

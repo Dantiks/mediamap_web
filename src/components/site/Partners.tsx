@@ -55,13 +55,14 @@ export default function Partners({ dict }: { dict: Dictionary }) {
       <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
         <h2 className="eyebrow">{dict.partners.title}</h2>
 
-        <div className="mt-4 grid gap-x-12 gap-y-3 sm:grid-cols-[auto_1fr]">
+        {/* Группы стоят в строку, у каждой подпись сверху и логотипы под ней
+            (ноябрь 2026, по просьбе проекта). Раньше подпись стояла слева от
+            логотипов, и три группы шли столбиком на всю высоту блока. */}
+        <div className="mt-5 flex flex-wrap gap-x-14 gap-y-8">
           {PARTNER_ROWS.map((row) => (
-            <div key={row.id} className="contents">
-              <p className="text-sm text-ink sm:pt-2.5">
-                {dict.partners[row.id]}
-              </p>
-              <ul className="flex flex-wrap items-center gap-x-8 gap-y-1">
+            <div key={row.id}>
+              <p className="text-sm text-muted">{dict.partners[row.id]}</p>
+              <ul className="mt-2 flex flex-wrap items-center gap-x-8 gap-y-1">
                 {row.items.map((item) => (
                   <Plate
                     key={item.name}

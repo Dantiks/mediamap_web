@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { MAX_QUESTION } from "@/lib/assistant";
+import { countryNameStream } from "@/lib/country-name";
 import { READY_LANGUAGES } from "@/lib/i18n";
 import { assistantEnabled, assistantHourlyCap } from "@/server/assistant/config";
 import { openChatStream } from "@/server/assistant/chat";
@@ -130,7 +131,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   let sent = 0;
-  const capped = upstream.pipeThrough(
+  // Страховка к правилу из подсказки: «Киргизию» в ответе правим и на
+  // выходе, цитаты в кавычках не трогаем (src/lib/country-name.ts).
+  const capped = upstream
+    .pipeThrough(new TextDecoderStream() as unknown as TransformStream<Uint8Array, string>)
+    .pipeThrough(countryNameStream())
+    .pipeThrough(new TextEncoderStream())
+    .pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         if (sent >= MAX_OUTPUT_BYTES) return controller.terminate();
