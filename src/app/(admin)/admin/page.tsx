@@ -422,7 +422,8 @@ function Decide({ row }: { row: ReportRow }) {
             name="headline"
             size={60}
             defaultValue={row.headline ?? ""}
-            placeholder="Коротко: что произошло"
+            // Серым — не пример, а подсказка: что писать и кто это увидит.
+            placeholder="Что произошло, одной строкой. Видна всем на сайте"
           />
         </p>
 
@@ -460,13 +461,18 @@ function Decide({ row }: { row: ReportRow }) {
                 ? ""
                 : Math.round(row.reviewConfidence * 100)
             }
-            placeholder={
-              row.aiConfidence == null
-                ? "—"
-                : String(Math.round(row.aiConfidence * 100))
-            }
+            placeholder="0–100"
           />
-          %
+          %{" "}
+          {/* Подсказка словами рядом: в числовом поле длинный серый текст не
+              помещается. Число ИИ сказано здесь же — раньше оно стояло
+              серым в самом поле. */}
+          <span className="note">
+            {row.aiConfidence == null
+              ? "Пусто — останется без оценки."
+              : `У ИИ — ${Math.round(row.aiConfidence * 100)}%. Пусто — так и останется.`}{" "}
+            Уверенность видят заявитель и посетители сайта.
+          </span>
         </p>
 
         <p>
@@ -481,7 +487,10 @@ function Decide({ row }: { row: ReportRow }) {
             rows={3}
             cols={70}
             defaultValue={row.reviewSummary ?? ""}
-            placeholder={readable(row.aiSummary) || "Пусто — заявитель прочитает разбор ИИ"}
+            // Раньше серым стоял сам текст ИИ, и казалось, что поле
+            // заполнено. Теперь — подсказка; текст ИИ читается в «Разборе ИИ»
+            // выше, и он же останется, если поле не заполнить.
+            placeholder="Почему такое решение, 2–3 предложения. Видит заявитель, а после подтверждения — все на странице случая. Пусто — останется текст ИИ из «Разбора ИИ» выше"
           />
         </p>
 
@@ -497,7 +506,7 @@ function Decide({ row }: { row: ReportRow }) {
             rows={3}
             cols={70}
             defaultValue={row.moderatorComment ?? ""}
-            placeholder="Видна заявителю, необязательно"
+            placeholder="Совет: куда обратиться, как защититься. Видит заявитель, а после подтверждения — все на странице случая. Необязательно"
           />
         </p>
 
