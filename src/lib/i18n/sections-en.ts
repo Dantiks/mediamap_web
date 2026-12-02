@@ -90,6 +90,8 @@ const sections = {
 
     /* Notes on each resource. The key is the id from src/lib/resources.ts. */
     notes: {
+      haveIBeenPwned: "Check whether your mailbox has been exposed in a known data breach — if it has, change the password at once.",
+      caMediators: "A school of peacemaking in Central Asia: training for journalists and mediators, research on hate speech and reconciliation.",
       mediaPolicy: "Legal advice and support for journalists whose rights are violated; news and reports on media freedom.",
       journalists: "A public association: news on journalism and free speech, contests and training for journalists.",
       mediaSabak: "Online courses in media and information literacy, a test and a library.",
@@ -112,6 +114,12 @@ const sections = {
       article19: "Freedom of expression: research and legal analysis.",
       internews:
         "Media support programmes; MediaMap was made under one of them.",
+    },
+    /* Имена ресурсов там, где они отличаются от строки name в
+       src/lib/resources.ts (у организации название по-русски, по-
+       английски и по-кыргызски разные). Ключ — тот же id ресурса. */
+    titles: {
+      caMediators: "School of Peacemaking & Media Technology in Central Asia",
     },
 
     localTitle: "Know another local project?",

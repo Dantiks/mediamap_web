@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import { PARTNER_ROWS, type Partner } from "@/lib/partners";
-import type { Dictionary } from "@/lib/i18n";
+import type { Dictionary, Lang } from "@/lib/i18n";
 
 /*
   Место под баннеры доноров и партнёров.
@@ -14,7 +15,15 @@ import type { Dictionary } from "@/lib/i18n";
   читалось бы как незагрузившаяся картинка.
 */
 
-function Plate({ item, external }: { item: Partner; external: string }) {
+function Plate({
+  item,
+  external,
+  lang,
+}: {
+  item: Partner;
+  external: string;
+  lang: Lang;
+}) {
   const body = item.logo ? (
     // Высота фиксированная, ширина по картинке: логотипы приходят разных
     // пропорций, и по ширине они разъезжались бы по вертикали.
@@ -33,14 +42,26 @@ function Plate({ item, external }: { item: Partner; external: string }) {
     return <li className="flex min-h-11 items-center text-sm text-muted">{body}</li>;
   }
 
+  // Внутренние ссылки (например, у фонда — на /media-consult) — Link без
+  // target=_blank и без значка «уходит на другой сайт»: значок там
+  // соврал бы, а новая вкладка посетителю не нужна. Внешние остаются
+  // как были — через <a> с target=_blank.
+  const internal = item.url.startsWith("/");
+  const classes = "flex min-h-11 items-center gap-1 text-sm text-muted transition-colors hover:text-signal";
+
+  if (internal) {
+    return (
+      <li>
+        <Link href={`/${lang}${item.url}`} className={classes}>
+          {body}
+        </Link>
+      </li>
+    );
+  }
+
   return (
     <li>
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-11 items-center gap-1 text-sm text-muted transition-colors hover:text-signal"
-      >
+      <a href={item.url} target="_blank" rel="noopener noreferrer" className={classes}>
         {body}
         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="sr-only">{external}</span>
@@ -49,7 +70,7 @@ function Plate({ item, external }: { item: Partner; external: string }) {
   );
 }
 
-export default function Partners({ dict }: { dict: Dictionary }) {
+export default function Partners({ dict, lang }: { dict: Dictionary; lang: Lang }) {
   return (
     <section className="border-t border-line">
       <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -73,6 +94,7 @@ export default function Partners({ dict }: { dict: Dictionary }) {
                     key={item.name}
                     item={item}
                     external={dict.a11y.externalLink}
+                    lang={lang}
                   />
                 ))}
               </ul>

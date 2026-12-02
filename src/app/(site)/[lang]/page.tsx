@@ -90,7 +90,7 @@ export default async function HomePage({
 
       <NewsList dict={dict} lang={lang} news={data.news} />
 
-      <Partners dict={dict} />
+      <Partners dict={dict} lang={lang} />
     </>
   );
 }

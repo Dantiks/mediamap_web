@@ -34,6 +34,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       },
       { id: "tineye", name: "TinEye", url: "https://tineye.com" },
       { id: "bellingcat", name: "Bellingcat", url: "https://www.bellingcat.com" },
+      { id: "haveIBeenPwned", name: "Have I Been Pwned", url: "https://haveibeenpwned.com" },
     ],
   },
   {
@@ -63,7 +64,15 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       { id: "mediaSabak", name: "Медиасабак", url: "https://mediasabak.org" },
       { id: "communityMedia", name: "Жамааттык медиа", url: "https://kyrgyzmedia.kg" },
       { id: "aikyn", name: "Коалиция «Айкын Санарип»", url: "https://aikyn.org" },
-      { id: "caMediators", name: "Central Asian Mediators", url: "https://www.ca-mediators.net" },
+      {
+        id: "caMediators",
+        // Настоящее имя лежит в словаре (resourcesPage.titles): название у
+        // организации по-русски, по-английски и по-кыргызски разные. Здесь
+        // стоит нейтральный запасной вариант на случай, если словарь не
+        // ответил.
+        name: "Школа миротворчества и медиатехнологий",
+        url: "https://www.ca-mediators.net",
+      },
       {
         id: "cybertor",
         name: "Cybertor.kg — МВД, кибербезопасность",
