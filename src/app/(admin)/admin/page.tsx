@@ -488,11 +488,14 @@ function Decide({ row }: { row: ReportRow }) {
         <p>
           <label htmlFor={`note-${row.id}`}>Заметка к решению</label>
           <br />
-          <input
+          {/* Такое же многострочное поле, как «Пояснение» выше (просьба
+              проекта, декабрь 2026): в однострочном длинная заметка уезжала
+              вбок за край. */}
+          <textarea
             id={`note-${row.id}`}
-            type="text"
             name="note"
-            size={70}
+            rows={3}
+            cols={70}
             defaultValue={row.moderatorComment ?? ""}
             placeholder="Видна заявителю, необязательно"
           />
