@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 
 import { db } from "@/lib/db";
-import { REPORT_STATUS } from "@/lib/enums";
+import { ATTACHMENT_KIND, REPORT_STATUS } from "@/lib/enums";
 import { requireStaff } from "@/lib/guard";
+import { applyBoxes, parseBoxes, redactAttachment } from "./redact";
 import { notifyReporter, whatChanged } from "./report-notifications";
 import { warmReport } from "./text-translation";
 import { VIOLATION_SLUGS } from "@/lib/i18n";
@@ -157,14 +158,46 @@ export async function toggleAttachment(form: FormData): Promise<void> {
 
   const file = await db.attachment.findUnique({
     where: { id },
-    select: { public: true },
+    select: { public: true, kind: true, redactBoxes: true },
   });
   if (!file) return;
+
+  // Снимок открывают только разобранным на личные данные: если автоматика
+  // до него ещё не дошла (старый файл, сбой), прогоняем её сейчас. Не
+  // вышла и теперь — снимок всё равно не утечёт: сайт отдаёт посетителю
+  // только разобранную версию.
+  if (!file.public && file.kind === ATTACHMENT_KIND.IMAGE && file.redactBoxes === null) {
+    await redactAttachment(id);
+  }
 
   await db.attachment.update({ where: { id }, data: { public: !file.public } });
 
   // Тип «page», а не «layout»: без него панель уезжает на случайную
   // страницу из кэша маршрутизатора — на этом уже обжигались дважды.
+  revalidatePath("/admin", "page");
+  revalidatePath("/[lang]/cases/[id]", "page");
+}
+
+/*
+  Ручная правка размытия: проверяющий добавил или убрал прямоугольники.
+  Приходит JSON-список [x, y, ширина, высота] в пикселях снимка.
+*/
+export async function saveRedaction(form: FormData): Promise<void> {
+  await requireStaff();
+  const id = String(form.get("id") ?? "");
+  const boxes = parseBoxes(String(form.get("boxes") ?? "[]")) ?? [];
+  if (!id) return;
+  await applyBoxes(id, boxes.slice(0, 200), "manual");
+  revalidatePath("/admin", "page");
+  revalidatePath("/[lang]/cases/[id]", "page");
+}
+
+/** Заново спросить автоматику — затирает и ручную правку. */
+export async function rerunRedaction(form: FormData): Promise<void> {
+  await requireStaff();
+  const id = String(form.get("id") ?? "");
+  if (!id) return;
+  await redactAttachment(id, { force: true });
   revalidatePath("/admin", "page");
   revalidatePath("/[lang]/cases/[id]", "page");
 }

@@ -37,7 +37,9 @@ export default function Attachments({ dict, items, token, title }: Props) {
   if (items.length === 0) return null;
 
   const src = (id: string) =>
-    token ? `/api/attachments/${id}?t=${token}` : `/api/attachments/${id}`;
+    // Без ключа — размытая копия (?v=public): так и сотрудник, открывший
+    // сайт, видит снимок ровно как посетитель.
+    token ? `/api/attachments/${id}?t=${token}` : `/api/attachments/${id}?v=public`;
 
   const withCover = (item: Attachment, picture: React.ReactNode) =>
     item.hasQr ? <QrCover dict={dict}>{picture}</QrCover> : picture;

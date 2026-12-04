@@ -1,5 +1,7 @@
 import { toggleAttachment } from "@/server/moderation-actions";
 import { ATTACHMENT_KIND } from "@/lib/enums";
+import { parseBoxes } from "@/server/redact";
+import RedactEditor from "./RedactEditor";
 
 /*
   Приложенные файлы в панели — со снимком и решением по каждому.
@@ -22,6 +24,9 @@ type File = {
   public: boolean;
   /** Расшифровка QR-кода со снимка. Пусто — кода нет или ещё не смотрели. */
   qrSummary: string | null;
+  /** Размытие личных данных: JSON-список прямоугольников, см. redact.ts. */
+  redactBoxes: string | null;
+  redactBy: string | null;
 };
 
 export default function CaseFiles({ items }: { items: File[] }) {
@@ -37,14 +42,15 @@ export default function CaseFiles({ items }: { items: File[] }) {
             {file.kind === ATTACHMENT_KIND.VIDEO ? (
               <video src={`/api/attachments/${file.id}`} controls preload="none" />
             ) : (
-              <a
-                href={`/api/attachments/${file.id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/attachments/${file.id}`} alt={file.name} />
-              </a>
+              // Снимок — сразу в редакторе размытия: решение «показать на
+              // сайте» принимают, глядя на то, что закроется, а не на
+              // оригинал (декабрь 2026).
+              <RedactEditor
+                id={file.id}
+                name={file.name}
+                boxes={parseBoxes(file.redactBoxes)}
+                by={file.redactBy}
+              />
             )}
 
             {/* Код на снимке — то, чего не видно глазами. Пишем словами и
@@ -75,7 +81,9 @@ export default function CaseFiles({ items }: { items: File[] }) {
               </button>{" "}
               <span className="note">
                 {file.public
-                  ? "виден всем на странице случая"
+                  ? file.kind === ATTACHMENT_KIND.IMAGE
+                    ? "виден всем на странице случая — размытой копией"
+                    : "виден всем на странице случая"
                   : "виден только вам и заявителю"}
               </span>
             </form>

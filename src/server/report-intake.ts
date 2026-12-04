@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { redactReport } from "./redact";
 import { after } from "next/server";
 
 import { db } from "@/lib/db";
@@ -264,6 +265,9 @@ export async function acceptReport({
     находка уже на месте.
   */
   after(() => scanAttachments(report.id));
+  // Личные данные на снимках — размыть сразу, в фоне: проверяющий открывает
+  // сообщение уже с готовым черновиком размытия (src/server/redact.ts).
+  after(() => redactReport(report.id));
   await recordCheck(report.id, run, data.typeSlug);
 
   // Разбор модель пишет по-английски — переводы на языки сайта готовим уже

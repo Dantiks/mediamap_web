@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { isStaff, REPORT_STATUS } from "@/lib/enums";
+import { ATTACHMENT_KIND, isStaff, REPORT_STATUS } from "@/lib/enums";
 import { read } from "@/server/storage";
 
 /*
@@ -33,6 +33,16 @@ import { read } from "@/server/storage";
 
 type Params = { params: Promise<{ id: string }> };
 
+/*
+  Размытие (декабрь 2026). Посетителю снимок отдаётся только размытой копией
+  — без имён, ников, аватарок и лиц (см. src/server/redact.ts). Оригинал
+  видят сотрудник и сам заявитель по личному ключу. ?v=public отдаёт то же,
+  что видит посетитель, и сотруднику — панель так показывает предпросмотр.
+
+  Снимок, который ещё не разбирали на личные данные, наружу не отдаётся
+  вовсе: лучше пустое место на странице, чем чьё-то имя.
+*/
+
 export async function GET(request: NextRequest, { params }: Params) {
   const { id } = await params;
 
@@ -40,55 +50,71 @@ export async function GET(request: NextRequest, { params }: Params) {
     where: { id },
     select: {
       key: true,
+      kind: true,
       mime: true,
       size: true,
       public: true,
+      redactBoxes: true,
+      redactKey: true,
       report: { select: { status: true, receiptToken: true } },
     },
   });
 
   if (!file) return new NextResponse(null, { status: 404 });
 
-  if (!(await mayRead(request, file))) {
-    return new NextResponse(null, { status: 404 });
+  const published = file.public && file.report.status === REPORT_STATUS.APPROVED;
+  const insider = (await isStaffRequest()) || hasReceipt(request, file);
+  const wantsPublic = request.nextUrl.searchParams.get("v") === "public";
+
+  if (!published && !insider) return new NextResponse(null, { status: 404 });
+
+  // Своим — оригинал, если они не просят посмотреть глазами посетителя.
+  if (insider && !wantsPublic) {
+    return send(read(file.key), file.mime, file.size, "private, no-store");
   }
 
+  // Посетителю (и предпросмотру) у снимка — только разобранная версия.
+  if (file.kind === ATTACHMENT_KIND.IMAGE) {
+    if (file.redactKey) {
+      return send(read(file.redactKey), "image/jpeg", null, published && !insider ? PUBLIC : "private, no-store");
+    }
+    if (file.redactBoxes !== "[]") return new NextResponse(null, { status: 404 });
+  }
+
+  return send(read(file.key), file.mime, file.size, published && !insider ? PUBLIC : "private, no-store");
+}
+
+const PUBLIC = "public, max-age=3600";
+
+function send(
+  body: ReturnType<typeof read>,
+  type: string,
+  size: number | null,
+  cache: string,
+): NextResponse {
   // Node отдаёт свой ReadableStream, а Response ждёт браузерный. Это один
   // и тот же поток, расходятся только описания типов.
-  const stream = Readable.toWeb(read(file.key)) as unknown as ReadableStream;
-
+  const stream = Readable.toWeb(body) as unknown as ReadableStream;
   return new NextResponse(stream, {
     headers: {
-      "Content-Type": file.mime,
-      "Content-Length": String(file.size),
-      // Опубликованное можно и закэшировать, остальное — никогда: доступ
-      // держится на ключе, а кэш про ключи ничего не знает.
-      // Кэшируем только то, что и так открыто всем. Всё остальное держится
-      // на ключе или на сессии, а кэш про них ничего не знает.
-      "Cache-Control":
-        file.public && file.report.status === REPORT_STATUS.APPROVED
-          ? "public, max-age=3600"
-          : "private, no-store",
+      "Content-Type": type,
+      ...(size ? { "Content-Length": String(size) } : {}),
+      "Cache-Control": cache,
       // Браузер не должен угадывать тип сам: угаданный HTML он выполнит.
       "X-Content-Type-Options": "nosniff",
     },
   });
 }
 
-async function mayRead(
+function hasReceipt(
   request: NextRequest,
-  file: {
-    public: boolean;
-    report: { status: string; receiptToken: string | null };
-  },
-): Promise<boolean> {
-  if (file.public && file.report.status === REPORT_STATUS.APPROVED) return true;
-
+  file: { report: { receiptToken: string | null } },
+): boolean {
   const token = request.nextUrl.searchParams.get("t");
-  if (token && file.report.receiptToken && token === file.report.receiptToken) {
-    return true;
-  }
+  return Boolean(token && file.report.receiptToken && token === file.report.receiptToken);
+}
 
+async function isStaffRequest(): Promise<boolean> {
   const user = await currentUser();
   return user !== null && isStaff(user.role);
 }

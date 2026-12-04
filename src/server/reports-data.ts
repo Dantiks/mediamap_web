@@ -84,6 +84,9 @@ export type ReportRow = {
     public: boolean;
     /** Что записано в QR-коде на снимке и куда ведёт. Пусто — кода нет. */
     qrSummary: string | null;
+    /** Размытие личных данных, см. src/server/redact.ts. */
+    redactBoxes: string | null;
+    redactBy: string | null;
   }[];
 };
 
@@ -153,6 +156,8 @@ export async function loadReports(filter: Filter): Promise<Page> {
             mime: true,
             public: true,
             qrSummary: true,
+            redactBoxes: true,
+            redactBy: true,
           },
           orderBy: { createdAt: "asc" },
         },
@@ -279,6 +284,8 @@ function toRow(row: {
     mime: string;
     public: boolean;
     qrSummary: string | null;
+    redactBoxes: string | null;
+    redactBy: string | null;
   }[];
   aiChecks: {
     claim: string | null;

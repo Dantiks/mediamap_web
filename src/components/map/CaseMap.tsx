@@ -148,7 +148,7 @@ export default function CaseMap({ cases, types, dict, lang }: Props) {
         }
         if (item.imageId) {
           const image = document.createElement("img");
-          image.src = `/api/attachments/${item.imageId}`;
+          image.src = `/api/attachments/${item.imageId}?v=public`;
           image.alt = "";
           image.loading = "lazy";
           image.className = "max-h-40 w-full rounded-xs object-cover";

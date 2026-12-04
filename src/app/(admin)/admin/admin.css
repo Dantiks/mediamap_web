@@ -575,3 +575,44 @@ header.member img {
   object-fit: cover;
   border-radius: 50%;
 }
+
+/* --- размытие личных данных на снимках --- */
+
+.redact-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+  border: 1px solid #ccc;
+}
+
+.redact-frame.preview {
+  cursor: default;
+}
+
+.redact-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: none;
+}
+
+/* Красным — что будет размыто. Полупрозрачно: под рамкой видно, что именно
+   она закрывает, и легко заметить, если рамка съехала мимо имени. */
+.redact-box {
+  position: absolute;
+  padding: 0;
+  border: 2px solid #d00000;
+  background: rgba(220, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.redact-box:hover {
+  background: rgba(220, 0, 0, 0.4);
+}
+
+.redact-box.draft {
+  border-style: dashed;
+  pointer-events: none;
+}
