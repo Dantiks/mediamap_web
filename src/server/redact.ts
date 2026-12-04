@@ -157,7 +157,9 @@ function fit([x, y, w, h]: Box, width: number, height: number): Box {
   после пикселизации восстанавливать нечего.
 */
 export async function render(source: string, boxes: Box[]): Promise<Buffer> {
-  const image = sharp(source).rotate();
+  // failOn: "none" — снимки с телефона бывают недописаны в конце («Premature
+  // end of JPEG»); браузер их показывает, и мы должны уметь их размыть.
+  const image = sharp(source, { failOn: "none" }).rotate();
   const { width = 0, height = 0 } = await image.metadata();
   const base = await image.toBuffer();
 
