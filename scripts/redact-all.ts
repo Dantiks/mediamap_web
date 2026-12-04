@@ -6,6 +6,10 @@
  *   npx tsx scripts/redact-all.ts            — только не разобранные
  *   npx tsx scripts/redact-all.ts --force    — все, кроме ручной правки
  */
+// Настройки сайта (адрес ML-сервиса, база) — сам скрипт их не видит:
+// сервис получает их из systemd, а здесь читаем .env явно.
+import "dotenv/config";
+
 import { db } from "../src/lib/db";
 import { ATTACHMENT_KIND } from "../src/lib/enums";
 import { redactAttachment } from "../src/server/redact";
